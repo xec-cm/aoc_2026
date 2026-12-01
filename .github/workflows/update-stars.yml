@@ -34,14 +34,19 @@ jobs:
             exit 0
           fi
           cutoff=$(date -u -d '15 minutes ago' '+%Y-%m-%dT%H:%M:%SZ')
-          recent=$(gh api --paginate --method GET \
+          recent_runs=$(gh api --paginate --method GET \
             "repos/$GITHUB_REPOSITORY/actions/workflows/update-stars.yml/runs" \
             -f status=completed -F per_page=100 \
             --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID and .updated_at >= \"$cutoff\") | .id")
-          if [[ -n "$recent" ]]; then
-            echo '::notice::Skipping sync because the workflow ran within the last 15 minutes.'
-            exit 0
-          fi
+          for run_id in $recent_runs; do
+            previous_fetch=$(gh api --paginate \
+              "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" \
+              --jq '.jobs[].steps[] | select(.name == "Fetch stars and update README" and .started_at != null and .conclusion != "skipped") | .started_at')
+            if [[ -n "$previous_fetch" ]]; then
+              echo '::notice::Skipping sync because a recent run reached the AoC fetch step.'
+              exit 0
+            fi
+          done
           echo 'ready=true' >> "$GITHUB_OUTPUT"
 
       - name: Fetch stars and update README
