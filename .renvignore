@@ -1,0 +1,7 @@
+# This Markdown-only Quarto source runs no R code.
+/README.qmd
+/.Rproj.user/
+/.Renviron
+/.venv/
+/data/
+__pycache__/

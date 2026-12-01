@@ -1,0 +1,65 @@
+name: Update AoC stars
+
+on:
+  schedule:
+    - cron: '17 */4 * 12 *'
+  push:
+    paths:
+      - 'days/**'
+  workflow_dispatch:
+
+concurrency:
+  group: aoc-readme-stars
+  cancel-in-progress: false
+
+jobs:
+  update-stars:
+    if: github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check whether to sync
+        id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIGURED: ${{ secrets.AOC_LEADERBOARD_URL != '' && secrets.AOC_CONTACT != '' && vars.AOC_USER_ID != '' }}
+        run: |
+          if [[ "$CONFIGURED" != true ]]; then
+            echo '::notice::Set AOC_LEADERBOARD_URL, AOC_CONTACT and AOC_USER_ID to enable star updates.'
+            exit 0
+          fi
+          cutoff=$(date -u -d '15 minutes ago' '+%Y-%m-%dT%H:%M:%SZ')
+          recent=$(gh api --paginate --method GET \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/update-stars.yml/runs" \
+            -f status=completed -F per_page=100 \
+            --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID and .updated_at >= \"$cutoff\") | .id")
+          if [[ -n "$recent" ]]; then
+            echo '::notice::Skipping sync because the workflow ran within the last 15 minutes.'
+            exit 0
+          fi
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+      - name: Fetch stars and update README
+        if: steps.sync.outputs.ready == 'true'
+        env:
+          AOC_LEADERBOARD_URL: ${{ secrets.AOC_LEADERBOARD_URL }}
+          AOC_CONTACT: ${{ secrets.AOC_CONTACT }}
+          AOC_USER_ID: ${{ vars.AOC_USER_ID }}
+        run: python3 scripts/update_stars.py
+
+      - name: Publish README changes
+        if: steps.sync.outputs.ready == 'true'
+        run: |
+          if git diff --quiet -- README.qmd README.md; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- README.qmd README.md
+          git commit -m 'Update Advent of Code stars'
+          git push origin "HEAD:$GITHUB_REF"

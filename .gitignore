@@ -1,0 +1,5 @@
+.Rproj.user
+/.Renviron
+/.venv/
+__pycache__/
+/data/
