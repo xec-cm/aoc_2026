@@ -11,10 +11,8 @@ solutions live in `days/NN/`.
 
 <!-- aoc-stars:start -->
 
-Waiting for the first sync with Advent of Code.
-
 | Day | R | Python | Part 1 | Part 2 |
 | --- | --- | --- | --- | --- |
-| [01](https://adventofcode.com/2026/day/1) | [R](days/01/solution.R) | [Python](days/01/solution.py) | — | — |
+| [01](https://adventofcode.com/2026/day/1) | [R](days/01/solution.R) | [Python](days/01/solution.py) | ⭐ | ⭐ |
 
 <!-- aoc-stars:end -->
