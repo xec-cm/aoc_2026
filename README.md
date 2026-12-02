@@ -14,5 +14,6 @@ solutions live in `days/NN/`.
 | Day | R | Python | Part 1 | Part 2 |
 | --- | --- | --- | --- | --- |
 | [01](https://adventofcode.com/2026/day/1) | [R](days/01/solution.R) | [Python](days/01/solution.py) | ⭐ | ⭐ |
+| [02](https://adventofcode.com/2026/day/2) | [R](days/02/solution.R) | — | ⭐ | ⭐ |
 
 <!-- aoc-stars:end -->
