@@ -1,78 +1,33 @@
 library(magrittr)
 
-# Part 1
-get_row_pairs <- function(df) {
-  unique(df$row) %>% 
-    purrr::map_dfr(~ {
-      df %>% 
-        dplyr::filter(row == .x) %>% 
-        dplyr::cross_join(., .) %>% 
-        dplyr::filter(col.x < col.y) %>% 
-        dplyr::mutate(id = paste0(1:nrow(.), "_", .x)) %>% 
-        tidyr::pivot_longer(cols = 1:4, names_to = c(".value", "dot"), names_sep = "\\.") %>% 
-        dplyr::select(-dot)
-    })
-}
-
-count_squares <- function(candidates) {
-  candidates %>% 
-    dplyr::group_by(id) %>% 
-    dplyr::mutate(diff = dplyr::last(col) - dplyr::first(col)) %>% 
-    dplyr::mutate(row = row + dplyr::first(diff)) %>% 
-    dplyr::ungroup() %>% 
-    dplyr::inner_join(df, by = c("row", "col")) %>% 
-    dplyr::anti_join(candidates, by = c("id", "row", "col")) %>% 
-    dplyr::count(id) %>% 
-    dplyr::filter(n == 2) %>% 
-    nrow() 
-}
-
-# Part 2
-count_rotated_squares <- function() {
-  df %>% 
-    dplyr::cross_join(., .) %>% 
-    dplyr::filter(row.x != row.y & col.x != col.y) %>% 
-    dplyr::filter(col.x < col.y & row.x < row.y) %>% 
+# Part 1 and 2
+square_finder <- function(df, with_rotation = FALSE) {
+  dplyr::cross_join(df, df, suffix = c("_a", "_b")) %>%
+    dplyr::filter(
+      row_a != row_b | col_a != col_b,
+      with_rotation | row_a == row_b | col_a == col_b
+    ) %>%
     dplyr::mutate(
-      r_diff = abs(row.x - row.y), 
-      c_diff = abs(col.x - col.y),
-      commb = paste0(pmin(r_diff, c_diff), "-", pmax(r_diff, c_diff))
-    ) %>% 
-    d
-    dplyr::count(commb) %>% 
-    dplyr::filter(n == 4) %>% 
-    nrow()
+      row_c = row_a + (col_b - col_a),
+      col_c = col_a - (row_b - row_a),
+      row_d = row_b + (col_b - col_a),
+      col_d = col_b - (row_b - row_a)
+    ) %>%
+    dplyr::semi_join(df, by = c("row_c" = "row", "col_c" = "col")) %>%
+    dplyr::semi_join(df, by = c("row_d" = "row", "col_d" = "col")) %>% 
+    nrow(.) / 4
 }
 
-
-df %>% get_row_pairs() %>% count_squares()
-
-
-
-
-# Load Data
-df <- readr::read_csv("data/day_03.txt", col_names = FALSE, show_col_types = FALSE)
-df <- readr::read_csv("data/test.txt", col_names = FALSE, show_col_types = FALSE)
-
-width <- stringr::str_length(df[1,1])
+# Load data
 df <- 
-  df %>% 
-  dplyr::mutate(row = 1:width) %>% 
-  tidyr::separate(col = X1, into = as.character(1:width), sep = "(?<=.)") %>% 
-  tidyr::pivot_longer(cols = 1:width, names_to = "col") %>% 
-  dplyr::mutate(col = as.numeric(col)) %>% 
-  dplyr::filter(value == "#") %>% 
-  dplyr::select(-value)
+  readr::read_lines("data/day_03.txt") %>%  
+  stringr::str_split(pattern = "", simplify = TRUE) %>% 
+  { which(. == "#", arr.ind = TRUE) } %>% 
+  tibble::as_tibble() %>% 
+  dplyr::arrange(row, col)
 
 # Solution 1
-df %>% get_row_pairs() %>% count_squares()
+df %>% square_finder()
 
-
-
-
-
-
-
-
-
-
+# Solution 2
+df %>% square_finder(with_rotation = TRUE)
