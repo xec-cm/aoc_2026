@@ -15,20 +15,12 @@ setup_day <- function(day) {
   input <- get_input(day)
   folder <- file.path("days", sprintf("%02d", as.integer(day)))
   r_file <- file.path(folder, "solution.R")
-  python_file <- file.path(folder, "solution.py")
 
   .aoc_write_if_absent(r_file, charToRaw(sprintf(
     'lines <- readLines("%s", encoding = "UTF-8")\n', input
   )))
-  .aoc_write_if_absent(python_file, charToRaw(sprintf(
-    paste0(
-      'from pathlib import Path\n\n',
-      'lines = Path("%s").read_text(encoding="utf-8").splitlines()\n'
-    ),
-    input
-  )))
 
-  invisible(list(input = input, r = r_file, python = python_file))
+  invisible(list(input = input, r = r_file))
 }
 
 .aoc_download <- function(day) {
