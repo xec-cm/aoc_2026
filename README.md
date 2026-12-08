@@ -20,5 +20,6 @@ solutions live in `days/NN/`.
 | [05](https://adventofcode.com/2026/day/5) | [R](days/05/solution.R) | — | ⭐ | ⭐ |
 | [06](https://adventofcode.com/2026/day/6) | [R](days/06/solution.R) | — | ⭐ | ⭐ |
 | [07](https://adventofcode.com/2026/day/7) | [R](days/07/solution.R) | — | ⭐ | ⭐ |
+| [08](https://adventofcode.com/2026/day/8) | [R](days/08/solution.R) | — | ⭐ | ⭐ |
 
 <!-- aoc-stars:end -->
